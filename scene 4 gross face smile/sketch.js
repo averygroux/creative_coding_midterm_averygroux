@@ -19,13 +19,6 @@ function draw() {
   fill(50, 70, 50, 100);
   ellipse(width/2 - 10, height/2 + 5, 280, 280);
 
-  // face blotches
-  noStroke();
-  for (let i = 0; i < 20; i++) {
-    fill(60 + random(-10, 10), 80 + random(-10, 10), 50 + random(-10, 10), 50);
-    ellipse(width/2 + random(-100, 100), height/2 + random(-100, 100), random(5, 15));
-  }
-
   // wrinkles and creases
   stroke(60, 55, 40);
   strokeWeight(2);
