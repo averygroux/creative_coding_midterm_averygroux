@@ -16,13 +16,6 @@ function draw() {
   fill(255, 245, 180);
   ellipse(width / 2, height / 2, 300);
 
-  // sparkles
-  noStroke();
-  for (let i = 0; i < 25; i++) {
-    fill(255, 255, 200, random(50, 120));
-    ellipse(width / 2 + random(-120, 120), height / 2 + random(-120, 120), random(2, 5));
-  }
-
   // closed eyes
   let eyeY = height / 2 - 30;
   let eyeXOffset = 60;
