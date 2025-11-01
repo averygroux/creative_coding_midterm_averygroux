@@ -1,0 +1,393 @@
+let scene = 0;
+let sceneStart = 0;
+
+// scene variables
+let eyestate = "closed";
+let eyetimer = 0;
+let lookleft = false;
+let leftPerson, rightPerson;
+let ballToss;
+let tossing = false;
+let tossStartTime;
+let tossDuration = 5000; // ms
+let appear;
+let finishtoss = false;
+
+function setup() {
+  createCanvas(600, 600);
+  leftPerson = createVector(100, height - 300);
+  rightPerson = createVector(width - 100, height - 300);
+  ballToss = createVector(rightPerson.x, rightPerson.y);
+  appear = millis();
+  noStroke();
+  sceneStart = millis();
+}
+
+function draw() {
+  if (scene === 0) scene0();
+  else if (scene === 1) scene1();
+  else if (scene === 2) scene2();
+  else if (scene === 3) scene3();
+  else if (scene === 4) scene4();
+  else if (scene === 5) scene5();
+}
+
+function nextScene() {
+  scene++;
+  sceneStart = millis();
+  eyetimer = 0;
+  eyestate = "closed";
+  lookleft = false;
+}
+
+//SCENE 0
+function scene0() {
+  let elapsed = millis() - sceneStart;
+  background(0);
+
+  fill(255, 245, 180);
+  noStroke();
+  ellipse(100, height - 300, 75, 75);
+
+  fill(90, 110, 70);
+  ellipse(width - 100, height - 300, 75, 75);
+
+  if (elapsed > 3000) nextScene(); //switch scene after 3 sec
+}
+
+//SCENE 1
+function scene1() {
+  let elapsed = millis() - sceneStart;
+  background(30);
+
+  // face color
+  fill(90, 110, 70);
+  ellipse(width / 2, height / 2, 300, 300);
+
+  // shading
+  fill(50, 70, 50, 100);
+  ellipse(width / 2 - 10, height / 2 + 5, 280, 280);
+
+  // wrinkles and creases
+  stroke(60, 55, 40);
+  strokeWeight(2);
+  noFill();
+  curve(
+    width / 2 - 100,
+    height / 2 - 60,
+    width / 2 - 40,
+    height / 2 - 80,
+    width / 2 + 40,
+    height / 2 - 80,
+    width / 2 + 100,
+    height / 2 - 60
+  );
+  curve(
+    width / 2 - 100,
+    height / 2 - 70,
+    width / 2 - 40,
+    height / 2 - 90,
+    width / 2 + 40,
+    height / 2 - 90,
+    width / 2 + 100,
+    height / 2 - 70
+  );
+
+  let eyeY = height / 2 - 30;
+  let eyeXOffset = 60;
+  let eyeSize = 50;
+
+  // eye animation
+  eyetimer++;
+  if (eyestate === "closed" && eyetimer > 120) {
+    eyestate = "opening";
+    eyetimer = 0;
+  } else if (eyestate === "opening" && eyetimer > 40) {
+    eyestate = "open";
+    eyetimer = 0;
+  } else if (eyestate === "open" && eyetimer > 80) {
+    lookleft = true;
+  }
+
+  // eyes
+  for (let i = -1; i <= 1; i += 2) {
+    let x = width / 2 + i * eyeXOffset;
+    if (eyestate === "closed") {
+      fill(50, 70, 50);
+      rect(x - eyeSize / 2, eyeY - 5, eyeSize, 10, 3);
+    } else {
+      fill(240);
+      rect(x - eyeSize / 2, eyeY - eyeSize / 2, eyeSize, eyeSize, 5);
+
+      // pupil
+      let pupilSize = 20;
+      let pupilX = lookleft ? x - 10 : x;
+      let pupilY = eyeY;
+      fill(20);
+      rect(
+        pupilX - pupilSize / 2,
+        pupilY - pupilSize / 2,
+        pupilSize,
+        pupilSize,
+        3
+      );
+    }
+
+    // eyebags
+    noStroke();
+    fill(40, 50, 40, 180);
+    arc(x, eyeY + 20, eyeSize * 1.1, 30, 0, PI);
+  }
+
+  // mouth
+  fill(30, 40, 30);
+  rect(width / 2 - 40, height / 2 + 60, 80, 20, 5);
+  if (elapsed > 7000) nextScene(); //switch scene after 7 sec
+}
+
+//SCENE 2
+function scene2() {
+  let elapsed = millis() - sceneStart;
+  background(0);
+
+  // glowing aura
+  for (let i = 0; i < 5; i++) {
+    fill(255, 240, 150, 40 - i * 7);
+    ellipse(width / 2, height / 2, 350 + i * 30);
+  }
+
+  // main face
+  fill(255, 245, 180);
+  ellipse(width / 2, height / 2, 300);
+
+  // closed eyes
+  let eyeY = height / 2 - 30;
+  let eyeXOffset = 60;
+  let eyeSize = 40;
+  stroke(240, 220, 180);
+  strokeWeight(4);
+  noFill();
+  for (let i = -1; i <= 1; i += 2) {
+    let x = width / 2 + i * eyeXOffset;
+    arc(x, eyeY, eyeSize, 15, 0, PI);
+  }
+
+  // mouth
+  noStroke();
+  fill(240, 220, 160);
+  arc(width / 2, height / 2 + 50, 80, 40, 0, PI, CHORD);
+
+  // halo
+  stroke(255, 250, 200, 150);
+  strokeWeight(6);
+  noFill();
+  ellipse(width / 2, height / 2 - 180, 150, 40);
+
+  if (elapsed > 4000) nextScene(); //switch after 4 sec
+}
+
+//SCENE 3
+function scene3() {
+  let elapsed = millis() - sceneStart;
+
+  let eyetimer = int(elapsed / 100); // small timer to trigger blush/smile
+
+  background(30);
+
+  // face color
+  fill(90, 110, 70);
+  ellipse(width / 2, height / 2, 300, 300);
+
+  // shading
+  fill(50, 70, 50, 100);
+  ellipse(width / 2 - 10, height / 2 + 5, 280, 280);
+
+  // wrinkles and creases
+  stroke(60, 55, 40);
+  strokeWeight(2);
+  noFill();
+  curve(
+    width / 2 - 100,
+    height / 2 - 60,
+    width / 2 - 40,
+    height / 2 - 80,
+    width / 2 + 40,
+    height / 2 - 80,
+    width / 2 + 100,
+    height / 2 - 60
+  );
+  curve(
+    width / 2 - 100,
+    height / 2 - 70,
+    width / 2 - 40,
+    height / 2 - 90,
+    width / 2 + 40,
+    height / 2 - 90,
+    width / 2 + 100,
+    height / 2 - 70
+  );
+
+  let eyeY = height / 2 - 30;
+  let eyeXOffset = 60;
+  let eyeSize = 50;
+
+  // smile + blush triggers
+  let smiling = elapsed > 3000;
+  let blushing = elapsed > 3000;
+
+  // eyes
+  for (let i = -1; i <= 1; i += 2) {
+    let x = width / 2 + i * eyeXOffset;
+    fill(240);
+    rect(x - eyeSize / 2, eyeY - eyeSize / 2, eyeSize, eyeSize, 5);
+
+    // pupil
+    let pupilSize = 20;
+    let pupilX = x - 10;
+    let pupilY = eyeY;
+    fill(20);
+    rect(
+      pupilX - pupilSize / 2,
+      pupilY - pupilSize / 2,
+      pupilSize,
+      pupilSize,
+      3
+    );
+
+    // eyebags
+    noStroke();
+    fill(40, 50, 40, 180);
+    arc(x, eyeY + 20, eyeSize * 1.1, 30, 0, PI);
+  }
+
+  // blush
+  if (blushing) {
+    noStroke();
+    fill(180, 60, 70, 120);
+    ellipse(width / 2 - 90, height / 2 + 30, 40, 40);
+    ellipse(width / 2 + 90, height / 2 + 30, 40, 40);
+  }
+
+  // mouth
+  noStroke();
+  fill(30, 40, 30);
+  if (smiling) {
+    arc(width / 2, height / 2 + 60, 80, 40, 0, PI, CHORD);
+  } else {
+    rect(width / 2 - 40, height / 2 + 60, 80, 20, 5);
+  }
+  if (elapsed > 5000) nextScene();
+}
+//SCENE 4
+function startToss() {
+  tossing = true;
+  tossStartTime = millis();
+  ballToss.set(rightPerson.x, rightPerson.y);
+}
+function scene4() {
+  let elapsed = millis() - sceneStart;
+  background(0);
+
+  // draw faces
+  fill(255, 245, 180);
+  noStroke();
+  ellipse(leftPerson.x, leftPerson.y, 75, 75);
+  fill(90, 110, 70);
+  ellipse(rightPerson.x, rightPerson.y, 75, 75);
+
+  // toss logic
+  let elapsedAfterAppear = millis() - appear;
+
+  if (!tossing && !finishtoss && elapsedAfterAppear > 1000) {
+    startToss();
+    finishtoss = true;
+  }
+
+  if (tossing) {
+    let elapsedToss = millis() - tossStartTime;
+    let t = constrain(elapsedToss / tossDuration, 0, 1);
+
+    ballToss.x = lerp(rightPerson.x, leftPerson.x, t);
+    let peakHeight = -100;
+    ballToss.y =
+      lerp(rightPerson.y, leftPerson.y, t) + peakHeight * sin(PI * t);
+
+    fill(255, 0, 0);
+    ellipse(ballToss.x, ballToss.y, 20, 20);
+
+    if (t >= 1) {
+      tossing = false;
+    }
+  }
+  if (elapsed > 6000) nextScene(); //switch after 6 sec
+}
+//SCENE 5
+function scene5() {
+  let elapsed = millis() - sceneStart;
+  background(0);
+
+  // reset eyes
+  if (eyetimer === 0) {
+    eyestate = "closed";
+  }
+
+  // glowing aura
+  for (let i = 0; i < 5; i++) {
+    fill(255, 240, 150, 40 - i * 7);
+    ellipse(width / 2, height / 2, 350 + i * 30);
+  }
+
+  // main face
+  fill(255, 245, 180);
+  ellipse(width / 2, height / 2, 300);
+
+  // eye animation
+  eyetimer++;
+  if (eyetimer === 120) {
+    // 2 sec
+    eyestate = "open";
+  } else if (eyetimer === 180) {
+    // +1 sec
+    eyestate = "lookright";
+  } else if (eyetimer === 360) {
+    // +3 sec
+    eyestate = "closed";
+  }
+
+  // eyes
+  let eyeY = height / 2 - 30;
+  let eyeXOffset = 60;
+  let eyeSize = 40;
+
+  for (let i = -1; i <= 1; i += 2) {
+    let x = width / 2 + i * eyeXOffset;
+
+    if (eyestate === "closed") {
+      stroke(240, 220, 180);
+      strokeWeight(4);
+      noFill();
+      arc(x, eyeY, eyeSize, 15, 0, PI); // closed eyes
+    } else {
+      noStroke();
+      fill(255);
+      rect(x - eyeSize / 2, eyeY - eyeSize / 2, eyeSize, eyeSize, 10); // eye whites
+      fill(240, 220, 150); // iris +pupil
+      if (eyestate === "lookright") {
+        rect(x - 2, eyeY - 10, 20, 20, 5);
+      } else {
+        rect(x - 10, eyeY - 10, 20, 20, 5);
+      }
+    }
+  }
+
+  // mouth
+  noStroke();
+  fill(240, 220, 160);
+  arc(width / 2, height / 2 + 50, 80, 40, 0, PI, CHORD);
+
+  // halo
+  stroke(255, 250, 200, 150);
+  strokeWeight(6);
+  noFill();
+  ellipse(width / 2, height / 2 - 180, 150, 40);
+}
