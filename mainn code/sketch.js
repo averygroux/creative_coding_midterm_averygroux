@@ -22,6 +22,7 @@ let faceY;
 let faceYOffset = 0;
 let flyAway = false;
 let mouthState = "smile";
+let leftY; // y-position of the left ball
 
 function setup() {
   createCanvas(600, 600);
@@ -31,7 +32,9 @@ function setup() {
   appear = millis();
   noStroke();
   sceneStart = millis();
-	faceY = height / 2;
+  faceY = height / 2;
+  leftY = height - 300; // start position
+
 }
 
 function draw() {
@@ -44,6 +47,7 @@ function draw() {
   else if (scene === 6) scene6();
   else if (scene === 7) scene7();
   else if (scene === 8) scene8();
+  else if (scene === 9) scene9();
 }
 
 function nextScene() {
@@ -645,4 +649,26 @@ function scene8() {
   strokeWeight(6);
   noFill();
   ellipse(width / 2, faceY - 180 + faceYOffset, 150, 40);
+
+if (elapsed > 9000) nextScene(); //switch after 9 sec
+}
+//SCENE 9
+function scene9() {
+  let elapsed = millis() - sceneStart;
+background(0);
+
+  // left ball flying to the sky
+  fill(255, 245, 180);
+  noStroke();
+  ellipse(100, leftY, 75, 75);
+
+  // right ball
+  fill(90, 110, 70);
+  ellipse(width - 100, height - 300, 75, 75);
+
+  // sends the left ball upward
+  if (leftY > -50) {
+    // exits the screen
+    leftY -= 2; // speed
+  }
 }
