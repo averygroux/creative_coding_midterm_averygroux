@@ -23,6 +23,7 @@ let faceYOffset = 0;
 let flyAway = false;
 let mouthState = "smile";
 let leftY; // y-position of the left ball
+let sad = false;
 
 function setup() {
   createCanvas(600, 600);
@@ -48,6 +49,8 @@ function draw() {
   else if (scene === 7) scene7();
   else if (scene === 8) scene8();
   else if (scene === 9) scene9();
+  else if (scene === 10) scene10();
+
 }
 
 function nextScene() {
@@ -61,7 +64,7 @@ function nextScene() {
 //SCENE 0
 function scene0() {
   let elapsed = millis() - sceneStart;
-  background(0);
+  background(30);
 
   fill(255, 245, 180);
   noStroke();
@@ -166,7 +169,7 @@ function scene1() {
 //SCENE 2
 function scene2() {
   let elapsed = millis() - sceneStart;
-  background(0);
+  background(30);
 
   // glowing aura
   for (let i = 0; i < 5; i++) {
@@ -304,7 +307,7 @@ function startToss() {
 }
 function scene4() {
   let elapsed = millis() - sceneStart;
-  background(0);
+  background(30);
 
   // draw faces
   fill(255, 245, 180);
@@ -342,7 +345,7 @@ function scene4() {
 //SCENE 5
 function scene5() {
   let elapsed = millis() - sceneStart;
-  background(0);
+  background(30);
 
   // reset eyes
   if (eyetimer === 0) {
@@ -509,7 +512,7 @@ function scene6() {
 //SCENE 7
 function scene7() {
   let elapsed = millis() - sceneStart;
-  background(0);
+  background(30);
 
   // draw the two people
   fill(255, 245, 180);
@@ -567,7 +570,7 @@ function launchBallsMulti() {
 //SCENE 8
 function scene8() {
   let elapsed = millis() - sceneStart;
-  background(0);
+  background(30);
 
   // glowing aura
   for (let i = 0; i < 5; i++) {
@@ -655,7 +658,7 @@ if (elapsed > 9000) nextScene(); //switch after 9 sec
 //SCENE 9
 function scene9() {
   let elapsed = millis() - sceneStart;
-background(0);
+background(30);
 
   // left ball flying to the sky
   fill(255, 245, 180);
@@ -670,5 +673,127 @@ background(0);
   if (leftY > -50) {
     // exits the screen
     leftY -= 2; // speed
+  }
+if (elapsed > 4000) nextScene(); //switch after 4 sec
+}
+//SCENE 10
+function scene10() {
+  let elapsed = millis() - sceneStart;
+  background(30);
+
+  // sad transformation timing
+  eyetimer++;
+  if (eyetimer === 1) {
+    eyestate = "left"; // starts looking left
+  }
+  if (eyetimer > 60 && eyetimer <= 120) {
+    eyestate = "center"; // looks forward after 1 sec
+  }
+  if (eyetimer > 120) {
+    sad = true; // becomes sad after 2 sec
+  }
+  // face color
+  if (sad) {
+    fill(70, 100, 200); // sad blue
+  } else {
+    fill(90, 110, 70); // normal
+  }
+  ellipse(width / 2, height / 2, 300, 300);
+
+  // shading
+  fill(50, 70, 50, 100);
+  ellipse(width / 2 - 10, height / 2 + 5, 280, 280);
+
+  // wrinkles and creases
+  stroke(60, 55, 40);
+  strokeWeight(2);
+  noFill();
+  curve(
+    width / 2 - 100,
+    height / 2 - 60,
+    width / 2 - 40,
+    height / 2 - 80,
+    width / 2 + 40,
+    height / 2 - 80,
+    width / 2 + 100,
+    height / 2 - 60
+  );
+  curve(
+    width / 2 - 100,
+    height / 2 - 70,
+    width / 2 - 40,
+    height / 2 - 90,
+    width / 2 + 40,
+    height / 2 - 90,
+    width / 2 + 100,
+    height / 2 - 70
+  );
+
+  let eyeY = height / 2 - 30;
+  let eyeXOffset = 60;
+  let eyeSize = 50;
+
+  // eyes
+  for (let i = -1; i <= 1; i += 2) {
+    let x = width / 2 + i * eyeXOffset;
+
+    if (!sad) {
+      // open eyes
+      fill(240);
+      rect(x - eyeSize / 2, eyeY - eyeSize / 2, eyeSize, eyeSize, 5);
+
+      // pupil position
+      let pupilSize = 20;
+      let pupilX = x;
+      let pupilY = eyeY;
+
+      if (eyestate === "left") pupilX -= 10;
+
+      fill(20);
+      rect(
+        pupilX - pupilSize / 2,
+        pupilY - pupilSize / 2,
+        pupilSize,
+        pupilSize,
+        3
+      );
+
+      // eyebags
+      noStroke();
+      fill(40, 50, 40, 180);
+      arc(x, eyeY + 20, eyeSize * 1.1, 30, 0, PI);
+    } else {
+      // closed eyes (sad face)
+      noFill();
+      stroke(20);
+      strokeWeight(4);
+      arc(x, eyeY, eyeSize, eyeSize / 2, 0, PI);
+      noStroke();
+
+      // tears
+      fill(100, 150, 255, 200);
+      ellipse(x, eyeY + 45, 10, 25);
+    }
+  }
+
+  // sad brows
+  if (sad) {
+    stroke(50);
+    strokeWeight(6);
+    // arched brows
+    line(width / 2 - 90, eyeY - 30, width / 2 - 30, eyeY - 50);
+    line(width / 2 + 30, eyeY - 50, width / 2 + 90, eyeY - 30);
+    noStroke();
+  }
+
+  // mouth
+  noStroke();
+  fill(30, 40, 30);
+  if (sad) {
+    // big frown
+    arc(width / 2, height / 2 + 80, 130, 80, PI, 0);
+  } else {
+    // neutral og mouth
+    rect(width / 2 - 40, height / 2 + 60, 80, 20, 5);
   }
 }
