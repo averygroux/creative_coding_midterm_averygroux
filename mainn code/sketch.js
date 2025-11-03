@@ -13,6 +13,11 @@ let tossDuration = 5000; // ms
 let appear;
 let finishtoss = false;
 let angry = false;
+let balls = [];
+let tossDurationMulti = 1000; // 1 sec per ball
+let numBalls = 50;
+let tossingMulti = false;
+let tossStartMulti = 0;
 
 function setup() {
   createCanvas(600, 600);
@@ -32,6 +37,7 @@ function draw() {
   else if (scene === 4) scene4();
   else if (scene === 5) scene5();
   else if (scene === 6) scene6();
+  else if (scene === 7) scene7();
 }
 
 function nextScene() {
@@ -488,4 +494,63 @@ function scene6() {
   noStroke();
   fill(30, 40, 30);
   rect(width / 2 - 40, height / 2 + 60, 80, 20, 5);
+    if (elapsed > 4000) nextScene(); //switch after 4 sec
+}
+//SCENE 7
+function scene7() {
+  let elapsed = millis() - sceneStart;
+  background(0);
+
+  // draw the two people
+  fill(255, 245, 180);
+  noStroke();
+  ellipse(leftPerson.x, leftPerson.y, 75, 75);
+  fill(90, 110, 70);
+  ellipse(rightPerson.x, rightPerson.y, 75, 75);
+
+  // 2 seconds before starting
+  if (elapsed < 2000) return;
+
+  // start tossing once
+  if (!tossingMulti) {
+    tossingMulti = true;
+    tossStartMulti = millis();
+    launchBallsMulti();
+  }
+
+  // draw all active balls
+  for (let i = balls.length - 1; i >= 0; i--) {
+    let b = balls[i];
+    let t = (millis() - b.startTime) / tossDurationMulti;
+
+    if (t > 1) {
+      balls.splice(i, 1);
+      continue;
+    }
+
+    b.x = lerp(rightPerson.x, leftPerson.x, t);
+    b.y = lerp(rightPerson.y, leftPerson.y, t) - 100 * sin(PI * t);
+
+    fill(255, 0, 0);
+    ellipse(b.x, b.y, 20, 20);
+  }
+
+  // automatically advance when all balls done
+  if (tossingMulti && balls.length === 0 && millis() - tossStartMulti > numBalls * 100 + tossDurationMulti) {
+    tossingMulti = false;
+    nextScene();
+  }
+}
+
+// helper: launch 50 balls, 100ms apart
+function launchBallsMulti() {
+  for (let i = 0; i < numBalls; i++) {
+    setTimeout(() => {
+      balls.push({
+        x: rightPerson.x,
+        y: rightPerson.y,
+        startTime: millis(),
+      });
+    }, i * 100);
+  }
 }
